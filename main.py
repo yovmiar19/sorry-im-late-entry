@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """One-line late-reply excuse entry for make.fun.
 
-Writes a single excuse (1-160 characters, one line, no links, handles,
-or personal details) to /output/entry.txt.
+The entry is a single excuse: one line, 1-160 characters, with no links,
+handles, or personal details. Running this module validates the line and
+writes it, followed by a trailing newline, to /output/entry.txt; the same
+line is also printed to stdout so a run can be checked at a glance.
 """
 
 import os
@@ -14,6 +16,8 @@ LINE = (
 )
 
 OUTPUT_PATH = "/output/entry.txt"
+MIN_LENGTH = 1
+MAX_LENGTH = 160
 
 
 def validate(line: str) -> str:
@@ -24,18 +28,27 @@ def validate(line: str) -> str:
         raise ValueError("entry must be a single line")
     if not line.strip():
         raise ValueError("entry must not be only white space")
-    if not 1 <= len(line) <= 160:
-        raise ValueError(f"entry must be 1-160 characters, got {len(line)}")
+    if not MIN_LENGTH <= len(line) <= MAX_LENGTH:
+        raise ValueError(
+            f"entry must be {MIN_LENGTH}-{MAX_LENGTH} characters, "
+            f"got {len(line)}"
+        )
     return line
 
 
-def main() -> int:
-    line = validate(LINE)
-    directory = os.path.dirname(OUTPUT_PATH)
+def write_entry(line: str, path: str = OUTPUT_PATH) -> None:
+    """Write the validated line plus a trailing newline to ``path``."""
+    directory = os.path.dirname(path)
     if directory:
         os.makedirs(directory, exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as handle:
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(line + "\n")
+
+
+def main() -> int:
+    """Validate the entry, write it out, echo it, and report success."""
+    line = validate(LINE)
+    write_entry(line)
     print(line)
     return 0
 
